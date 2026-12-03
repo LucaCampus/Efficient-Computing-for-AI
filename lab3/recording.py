@@ -10,8 +10,8 @@ def stream_callback(indata, frames, callback_time, status):
     global store_audio
 
     if status:
-        a=0
-        # print(f'Audio status: {status}')
+        # a=0
+        print(f'Audio status: {status}')
 
     if store_audio:
         timestamp = time()
@@ -19,6 +19,8 @@ def stream_callback(indata, frames, callback_time, status):
         write(filename, 48000, indata)
         filesize_in_kb = os.path.getsize(filename) / 1024
         # print(f'Size: {filesize_in_kb:.2f} KB')
+
+    print(indata)
 
 
 
