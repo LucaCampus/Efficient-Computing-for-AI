@@ -57,6 +57,7 @@ def main() -> None:
     )
     parser.add_argument("--onnx-path", type=Path, required=True, help="ONNX model to profile")
     parser.add_argument("--repeat", type=int, default=10, help="Number of profiled inferences")
+    parser.add_argument("--summary-json", type=Path, help="Write machine-readable benchmark metrics")
     args = parser.parse_args()
     if args.repeat < 1:
         parser.error("--repeat must be at least 1")
@@ -99,6 +100,12 @@ def main() -> None:
     class_id = int(np.argmax(outputs))
     intent = labels[class_id] if class_id < len(labels) else str(class_id)
     node_metrics, peak_arena = summarize_ort_profile(profile_path)
+    if args.summary_json:
+        args.summary_json.write_text(json.dumps({
+            "size_bytes": args.onnx_path.stat().st_size,
+            "median_ms": statistics.median(inference_times_ms),
+            "arena_peak_bytes": peak_arena,
+        }), encoding="utf-8")
 
     print("ONNX Runtime profile")
     print("--------------------")
