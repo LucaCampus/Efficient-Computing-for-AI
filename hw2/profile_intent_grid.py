@@ -49,7 +49,8 @@ def main():
                 metrics = json.loads((Path(work) / "summary.json").read_text(encoding="utf-8"))
             peak = metrics["arena_peak_bytes"]
             measured.append(dict(candidate=row["candidate"], file=row["file"],
-                                 accuracy_pct=row["accuracy_pct"],
+                                 accuracy_pct=row.get("accuracy_pct", ""),
+                                 delta_pp=row.get("delta_pp", ""),
                                  size_MB=metrics["size_bytes"] / 1e6,
                                  median_ms=metrics["median_ms"],
                                  arena_peak_MB=None if peak is None else peak / 1e6))
