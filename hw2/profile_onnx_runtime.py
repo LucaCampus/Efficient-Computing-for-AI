@@ -52,8 +52,8 @@ def main() -> None:
     parser.add_argument(
         "--model-dir",
         type=Path,
-        default=Path("results/quantization/tiny-lora/RPI"),
-        help="Directory containing tokenizer.json and labels.json",
+        default=Path("models"),
+        help="Directory containing tokenizer.json and classifier labels.json",
     )
     parser.add_argument("--onnx-path", type=Path, required=True, help="ONNX model to profile")
     parser.add_argument("--repeat", type=int, default=10, help="Number of profiled inferences")
@@ -62,9 +62,13 @@ def main() -> None:
         parser.error("--repeat must be at least 1")
 
     tokenizer_path = args.model_dir / "tokenizer.json"
-    labels_path = args.model_dir / "labels.json"
-    if not tokenizer_path.is_file() or not labels_path.is_file():
-        parser.error("--model-dir must contain tokenizer.json and labels.json")
+    if args.onnx_path.parent.name.lower() == "gatekeeper":
+        labels_path = args.onnx_path.parent / "gatekeeper_labels.json"
+    else:
+        labels_path = args.model_dir / "labels.json"
+    for path in (tokenizer_path, labels_path):
+        if not path.is_file():
+            parser.error(f"Required file not found: {path}")
     if not args.onnx_path.is_file():
         parser.error(f"ONNX model not found: {args.onnx_path}")
 
