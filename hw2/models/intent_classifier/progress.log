@@ -1,0 +1,116 @@
+int4__fp32__fp32  VmRSS:	  707616 kB
+Convert to opset 21  VmRSS:	  707616 kB
+INT4 quantization  VmRSS:	  783196 kB
+Validate ONNX  VmRSS:	  776912 kB
+Verify weights  VmRSS:	  776912 kB
+int4__fp32__fp32 ok   VmRSS:	  776912 kB
+int4__fp32__int4  VmRSS:	  776920 kB
+Prepare linear layers  VmRSS:	  776924 kB
+Convert to opset 21  VmRSS:	  776924 kB
+INT4 quantization  VmRSS:	  784296 kB
+Validate ONNX  VmRSS:	  777600 kB
+Verify weights  VmRSS:	  777600 kB
+int4__fp32__int4 ok   VmRSS:	  777600 kB
+int4__fp32__dyn8_full  VmRSS:	  777604 kB
+Prepare linear layers  VmRSS:	  777604 kB
+Dynamic INT8  VmRSS:	  755280 kB
+Convert to opset 21  VmRSS:	  749032 kB
+INT4 quantization  VmRSS:	  783704 kB
+Validate ONNX  VmRSS:	  776348 kB
+Verify weights  VmRSS:	  776348 kB
+int4__fp32__dyn8_full ok   VmRSS:	  776348 kB
+int4__fp32__static8  VmRSS:	  776356 kB
+Static INT8 calibration  VmRSS:	  776356 kB
+Convert to opset 21  VmRSS:	  792128 kB
+INT4 quantization  VmRSS:	  829532 kB
+Validate ONNX  VmRSS:	  792332 kB
+Verify weights  VmRSS:	  792332 kB
+int4__fp32__static8 ok   VmRSS:	  792332 kB
+int4__int4__fp32  VmRSS:	  792332 kB
+Convert to opset 21  VmRSS:	  792332 kB
+INT4 quantization  VmRSS:	  830112 kB
+Validate ONNX  VmRSS:	  794364 kB
+Verify weights  VmRSS:	  794364 kB
+int4__int4__fp32 ok   VmRSS:	  794364 kB
+int4__int4__int4  VmRSS:	  794364 kB
+Prepare linear layers  VmRSS:	  794364 kB
+Convert to opset 21  VmRSS:	  764684 kB
+INT4 quantization  VmRSS:	  829484 kB
+Validate ONNX  VmRSS:	  792588 kB
+Verify weights  VmRSS:	  792588 kB
+int4__int4__int4 ok   VmRSS:	  792592 kB
+int4__int4__dyn8_full  VmRSS:	  792592 kB
+Prepare linear layers  VmRSS:	  792592 kB
+Dynamic INT8  VmRSS:	  792592 kB
+Convert to opset 21  VmRSS:	  733940 kB
+INT4 quantization  VmRSS:	  827932 kB
+Validate ONNX  VmRSS:	  793844 kB
+Verify weights  VmRSS:	  793844 kB
+int4__int4__dyn8_full ok   VmRSS:	  793844 kB
+int4__int4__static8  VmRSS:	  793844 kB
+Convert to opset 21  VmRSS:	  793844 kB
+INT4 quantization  VmRSS:	  831152 kB
+Validate ONNX  VmRSS:	  794128 kB
+Verify weights  VmRSS:	  794128 kB
+int4__int4__static8 ok   VmRSS:	  794128 kB
+int4__dyn8_full__fp32  VmRSS:	  794132 kB
+Prepare linear layers  VmRSS:	  794140 kB
+Dynamic INT8  VmRSS:	  794140 kB
+Convert to opset 21  VmRSS:	  782196 kB
+INT4 quantization  VmRSS:	  819800 kB
+Validate ONNX  VmRSS:	  783600 kB
+Verify weights  VmRSS:	  783600 kB
+int4__dyn8_full__fp32 ok   VmRSS:	  783600 kB
+int4__dyn8_full__int4  VmRSS:	  783612 kB
+Prepare linear layers  VmRSS:	  783612 kB
+Dynamic INT8  VmRSS:	  764696 kB
+Convert to opset 21  VmRSS:	  777700 kB
+INT4 quantization  VmRSS:	  815184 kB
+Validate ONNX  VmRSS:	  777984 kB
+Verify weights  VmRSS:	  777988 kB
+int4__dyn8_full__int4 ok   VmRSS:	  777988 kB
+int4__dyn8_full__dyn8_full  VmRSS:	  777988 kB
+Prepare linear layers  VmRSS:	  777988 kB
+Dynamic INT8  VmRSS:	  766840 kB
+Convert to opset 21  VmRSS:	  782944 kB
+INT4 quantization  VmRSS:	  820532 kB
+Validate ONNX  VmRSS:	  783332 kB
+Verify weights  VmRSS:	  783332 kB
+int4__dyn8_full__dyn8_full ok   VmRSS:	  726372 kB
+int4__dyn8_full__static8  VmRSS:	  726376 kB
+Prepare linear layers  VmRSS:	  726376 kB
+Dynamic INT8  VmRSS:	  766560 kB
+Convert to opset 21  VmRSS:	  777620 kB
+INT4 quantization  VmRSS:	  815172 kB
+Validate ONNX  VmRSS:	  750060 kB
+Verify weights  VmRSS:	  762364 kB
+int4__dyn8_full__static8 ok   VmRSS:	  763100 kB
+int4__static8__fp32  VmRSS:	  763148 kB
+Static INT8 calibration  VmRSS:	  763148 kB
+Convert to opset 21  VmRSS:	  759976 kB
+INT4 quantization  VmRSS:	  797880 kB
+Validate ONNX  VmRSS:	  830124 kB
+Verify weights  VmRSS:	  830124 kB
+int4__static8__fp32 ok   VmRSS:	  830124 kB
+int4__static8__int4  VmRSS:	  830124 kB
+Prepare linear layers  VmRSS:	  830124 kB
+Convert to opset 21  VmRSS:	  830124 kB
+INT4 quantization  VmRSS:	  867548 kB
+Validate ONNX  VmRSS:	  763208 kB
+Verify weights  VmRSS:	  773160 kB
+int4__static8__int4 ok   VmRSS:	  773532 kB
+int4__static8__dyn8_full  VmRSS:	  773532 kB
+Prepare linear layers  VmRSS:	  773532 kB
+Dynamic INT8  VmRSS:	  804100 kB
+Convert to opset 21  VmRSS:	  725696 kB
+INT4 quantization  VmRSS:	  835664 kB
+Validate ONNX  VmRSS:	  819496 kB
+Verify weights  VmRSS:	  819496 kB
+int4__static8__dyn8_full ok   VmRSS:	  819496 kB
+int4__static8__static8  VmRSS:	  819496 kB
+Static INT8 calibration  VmRSS:	  819496 kB
+Convert to opset 21  VmRSS:	  795752 kB
+INT4 quantization  VmRSS:	  841608 kB
+Validate ONNX  VmRSS:	  839732 kB
+Verify weights  VmRSS:	  839732 kB
+int4__static8__static8 ok   VmRSS:	  839732 kB
