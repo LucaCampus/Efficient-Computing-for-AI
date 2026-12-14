@@ -1,0 +1,5 @@
+candidate,file,accuracy_pct,delta_pp,size_MB,median_ms,arena_peak_MB
+INT4,baseline_w_int4.onnx,,,8.902309,39.449060999913854,6.407247
+Dynamic INT8,baseline_d_8bitF.onnx,,,43.759659,30.4333259998657,8.102909
+Static INT8,baseline_s_int8QDQ.onnx,,,43.808889,38.67793449990131,8.103313
+FP32,baseline_intent_classifier.onnx,,,57.566968,39.85360950014183,22.269776

@@ -1,0 +1,16 @@
+candidate,file,accuracy_pct,delta_pp,size_MB,median_ms,arena_peak_MB
+int4__int4__int4,int4__int4__int4.onnx,,,8.613944,39.89289499986626,6.048853
+int4__int4__dyn8_full,int4__int4__dyn8_full.onnx,,,8.652153,39.25318849996984,6.096808
+int4__int4__static8,int4__int4__static8.onnx,,,8.656866,39.485790999833625,6.096828
+int4__int4__fp32,int4__int4__fp32.onnx,,,8.943211,39.628287499908765,6.407247
+int4__dyn8_full__int4,int4__dyn8_full__int4.onnx,,,10.27517,30.903752500080373,8.054981
+int4__static8__int4,int4__static8__int4.onnx,,,10.288343,37.96249150013864,8.055261
+int4__dyn8_full__dyn8_full,int4__dyn8_full__dyn8_full.onnx,,,10.31334,30.699081999955524,8.102936
+int4__static8__dyn8_full,int4__static8__dyn8_full.onnx,,,10.326513,37.724565999951665,8.103216
+int4__static8__static8,int4__static8__static8.onnx,,,10.331226,37.865184000111185,8.103236
+int4__dyn8_full__fp32,int4__dyn8_full__fp32.onnx,,,10.60474,30.8266834999813,8.413375
+int4__static8__fp32,int4__static8__fp32.onnx,,,10.61761,37.74023600021792,8.413655
+int4__fp32__int4,int4__fp32__int4.onnx,,,23.808504,39.9204360001022,21.911409
+int4__fp32__dyn8_full,int4__fp32__dyn8_full.onnx,,,23.846713,39.394552999965526,21.959364
+int4__fp32__static8,int4__fp32__static8.onnx,,,23.851426,39.84447049992923,21.959384
+int4__fp32__fp32,int4__fp32__fp32.onnx,,,24.137771,39.444614999865735,22.269803
