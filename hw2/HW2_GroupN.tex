@@ -72,7 +72,7 @@ instructions will be \textbf{automatically discarded}.
 \normalsize (Replace \texttt{N} with your group ID)\\[6pt]
 
 \begin{tabular}{lll}
-\textbf{Surname Name} (s\texttt{XXXXXX}) & \textbf{Surname Name} (s\texttt{XXXXXX}) & \textbf{Surname Name} (s\texttt{XXXXXX}) \\
+\textbf{Pendin Margherita} (s\texttt{359791}) & \textbf{Campus Luca} (s\texttt{364215}) & \textbf{Marino Michele} (s\texttt{XXXXXX}) \\
 \end{tabular}
 \end{center}
 
@@ -90,12 +90,12 @@ instructions will be \textbf{automatically discarded}.
 \toprule
 \textbf{Metric} & \textbf{Value} \\
 \midrule
-PyTorch Train Accuracy (\%) &  \\
-PyTorch Test Accuracy (\%) &  \\
-ONNX FP32 Test Accuracy (\%) &  \\
-ONNX FP32 Storage Size (MB) &  \\
-ONNX FP32 Median Latency on RPi 4 (ms) &  \\
-ONNX FP32 Peak RAM on RPi 4 (MB) &  \\
+PyTorch Train Accuracy (\%) &  100\\
+PyTorch Test Accuracy (\%) &  93\\
+ONNX FP32 Test Accuracy (\%) &  93\\
+ONNX FP32 Storage Size (MB) & 38.192\\
+ONNX FP32 Median Latency on RPi 4 (ms) & 1.130 \\ 
+ONNX FP32 Peak RAM on RPi 4 (MB) & 1.125 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -115,20 +115,20 @@ ONNX FP32 Peak RAM on RPi 4 (MB) &  \\
 \toprule
 \textbf{Variant} & \textbf{Test Acc. (\%)} & \textbf{$\Delta$ vs. FP32 (pp)} & \textbf{Storage (MB)} & \textbf{Latency (ms)} & \textbf{RAM (MB)} \\
 \midrule
-FP32 &  & 0.00 &  &  &  \\
-4-bit weight-only &  &  &  &  &  \\
-Dynamic 8-bit &  &  &  &  &  \\
-Static 8-bit &  &  &  &  &  \\
+FP32 & 93 & 0.00 & 38.182 & 1.130 & 1.125 \\
+4-bit weight-only & 92.5 & -0.50 & 5.243 & 0.921 & 1.091 \\
+Dynamic 8-bit & 94 & 1.00 & 38.142 & 0.927 & 1.068 \\
+Static 8-bit & 93 & 0.00 & 38.144 & 1.152 & 1.068 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \noindent
-\textit{Selected Optimal Scheme:} [answer here]
+\textit{Selected Optimal Scheme:} 4-bit weight-only 
 
 \medskip
 \noindent
-\textit{Motivate your choice and explain the reasons of the experimental results:} [answer here]
+\textit{Motivate your choice and explain the reasons of the experimental results:} 4-bit weight-only quantization strategy minimizes at the same time both storage size and inference median latency achieving the best performances overall.
 
 % ==============================================================================
 \section{Intent Classifier Quantization}
@@ -143,18 +143,20 @@ Static 8-bit &  &  &  &  &  \\
 \toprule
 \textbf{Variant} & \textbf{Acc. (\%)} & \textbf{$\Delta$ vs. FP32 (pp)} & \textbf{Storage (MB)} & \textbf{Latency (ms)} & \textbf{RAM (MB)} \\
 \midrule
-FP32 (\texttt{intent\_classifier.onnx}) &  & 0.00 &  &  &  \\
-Uniform 4-bit weight-only &  &  &  &  &  \\
-Uniform Dynamic 8-bit &  &  &  &  &  \\
-Uniform Static 8-bit &  &  &  &  &  \\
-\texttt{intent\_classifier\_opt.onnx} &  &  &  &  &  \\
+FP32 (\texttt{intent\_classifier.onnx}) & 68.5 & 0.00 & 57.57 & 39.85 & 22.27 \\
+Uniform 4-bit weight-only & 64.5 & -4.0 & 8.90 & 39.45 & 6.41 \\
+Uniform Dynamic 8-bit & 57.5 & -11.0 & 43.76 & 30.43 & 8.10 \\
+Uniform Static 8-bit & 52.5 & -16.0 & 43.81 & 38.68 & 8.10 \\
+\texttt{intent\_classifier\_opt.onnx} & 64.5 & -4.0 & 8.61 & 39.89 & 6.05 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \noindent
+\textit{Describe and justify your quantization pipeline design by identifying the size-bottleneck layers, the latency-bottleneck layers, and the bitwidth assigned to each:} In FP32, Gather embeddings accounted for 67.4\% of parameter storage, while MatMul dominated CPU time on the Raspberry Pi 4 (67.2\% of summed per-node medians). We fixed embeddings at INT4 and explored 16 precision combinations for MatMul and Gemm.\\
 
-\textit{Describe and justify your quantization pipeline design by identifying the size-bottleneck layers, the latency-bottleneck layers, and the bitwidth assigned to each:} [answer here]
+\noindent
+To minimize storage and peak memory, we selected INT4 weights for both, decomposing Gemm into MatMul and Add to quantize the pooler and classifier weights. Compared with the 4-bit baseline, this reduced storage by 3.2\% and peak CPU arena usage by 5.6\% at the same accuracy (64.5\%). Latency remained close to FP32.
 
 % ==============================================================================
 \section{Threshold Exploration for End-to-End Staged Inference}
