@@ -137,17 +137,33 @@ Static 8-bit & 93 & 0.00 & 38.144 & 1.152 & 1.068 \\
 \begin{table}[h!]
 \scriptsize
 \centering
-\caption{Intent classifier quantization comparison on \texttt{gatekeeper\_test\_e2e.jsonl}.}
+\caption{Intent classifier quantization comparison.
+Optimized configurations follow the order
+(\texttt{Gather}, \texttt{MatMul}, \texttt{Gemm}),
+where W4 denotes weight-only INT4 and D8 denotes
+dynamic INT8. The selected configuration is in bold.}
 \label{tab:clf_quant}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
-\textbf{Variant} & \textbf{Acc. (\%)} & \textbf{$\Delta$ vs. FP32 (pp)} & \textbf{Storage (MB)} & \textbf{Latency (ms)} & \textbf{RAM (MB)} \\
+\textbf{Variant} & \textbf{Acc. (\%)} &
+\textbf{$\Delta$ vs. FP32 (pp)} &
+\textbf{Storage (MB)} & \textbf{Latency (ms)} &
+\textbf{RAM (MB)} \\
 \midrule
-FP32 (\texttt{intent\_classifier.onnx}) & 68.5 & 0.00 & 57.57 & 39.85 & 22.27 \\
-Uniform 4-bit weight-only & 64.5 & -4.0 & 8.90 & 39.45 & 6.41 \\
-Uniform Dynamic 8-bit & 57.5 & -11.0 & 43.76 & 30.43 & 8.10 \\
-Uniform Static 8-bit & 52.5 & -16.0 & 43.81 & 38.68 & 8.10 \\
-\texttt{intent\_classifier\_opt.onnx} & 64.5 & -4.0 & 8.61 & 39.89 & 6.05 \\
+FP32 (\texttt{intent\_classifier.onnx})
+& 68.5 & 0.0 & 57.57 & 39.85 & 22.27 \\
+Uniform 4-bit weight-only
+& 64.5 & -4.0 & 8.90 & 39.45 & 6.41 \\
+Uniform Dynamic 8-bit
+& 57.5 & -11.0 & 43.76 & 30.43 & 8.10 \\
+Uniform Static 8-bit
+& 52.5 & -16.0 & 43.81 & 38.68 & 8.10 \\
+\midrule
+Opt. (W4, W4, D8)
+& 64.5 & -4.0 & 8.65 & 39.25 & 6.10 \\
+\textbf{Opt. (W4, W4, W4)}
+& \textbf{64.5} & \textbf{-4.0} & \textbf{8.61}
+& \textbf{39.89} & \textbf{6.05} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -163,7 +179,7 @@ To minimize storage and peak memory, we selected INT4 weights for both, decompos
 % ==============================================================================
 
 \subsection{Threshold Sweep Results}
-Using the Raspberry Pi 4 median latencies $L_{\text{gate}} = \blank\text{ ms}$ (\texttt{gatekeeper\_opt.onnx}) and $L_{\text{clf}} = \blank\text{ ms}$ (\texttt{intent\_classifier\_opt.onnx}), Table~\ref{tab:cascade} reports the end-to-end staged inference metrics across $\tau \in [0.05, 0.95]$.
+Using the Raspberry Pi 4 median latencies $L_{\text{gate}} = 0.92\text{ } { ms}$ (\texttt{gatekeeper\_opt.onnx}) and $L_{\text{clf}} = 39.89\text{ } { ms}$ (\texttt{intent\_classifier\_opt.onnx}), Table~\ref{tab:cascade} reports the end-to-end staged inference metrics across $\tau \in [0.05, 0.95]$.
 
 \begin{table}[h!]
 \centering
@@ -174,16 +190,16 @@ Using the Raspberry Pi 4 median latencies $L_{\text{gate}} = \blank\text{ ms}$ (
 \toprule
 \textbf{Threshold $\tau$} & \textbf{$r(\tau)$ (\%)} & \textbf{Supp. Recall (\%)} & \textbf{False Action (\%)} & \textbf{E2E Acc. (\%)} & \textbf{Est. Latency (ms)} \\
 \midrule
-0.05 &  &  &  &  &  \\
-0.15 &  &  &  &  &  \\
-0.25 &  &  &  &  &  \\
-0.40 &  &  &  &  &  \\
-0.50 &  &  &  &  &  \\
-0.65 &  &  &  &  &  \\
-0.80 &  &  &  &  &  \\
-0.95 &  &  &  &  &  \\
+0.05 & 51.0 & 93 & 9 & 90.0 & 21.27 \\
+0.15 & 49.5 & 92 & 7 & 90.5 & 20.67 \\
+0.25 & 48.0 & 89 & 7 & 89.0 & 20.07 \\
+0.40 & 47.0 & 89 & 5 & 90.0 & 19.67 \\
+0.50 & 45.5 & 88 & 3 & 90.5 & 19.07 \\
+0.65 & 45.5 & 88 & 3 & 90.5 & 19.07 \\
+0.80 & 45.0 & 87 & 3 & 90.0 & 18.87 \\
+0.95 & 43.0 & 84 & 2 & 89.0 & 18.08 \\
 \midrule
-Always-On ($\tau = 0$) & 100.0 & --- &  &  &  \\
+Always-On ($\tau = 0$) & 100.0 & --- & 66 & 64.5 & 39.89 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -192,17 +208,19 @@ Always-On ($\tau = 0$) & 100.0 & --- &  &  &  \\
 
 \begin{figure}[h!]
 \centering
-% Replace the placeholder box below with: \includegraphics[width=0.78\textwidth]{figures/pareto_curve.pdf}
-\fbox{\parbox[c][5.2cm][c]{0.78\textwidth}{\centering\textit{Insert End-to-End Accuracy (\%) vs.\ Estimated Latency (ms) Pareto curve here.}}}
+\includegraphics[width=0.75\linewidth]{Pareto_with_always_on.png}
 \caption{End-to-end accuracy versus latency $L_{\text{e2e}}(\tau)$ across threshold values $\tau$}
 \label{fig:pareto}
 \end{figure}
-
 \noindent
-\textit{Recommended Operating Threshold:} $\tau^* = \blank$
+\textit{Recommended Operating Threshold:} $\tau^* = 0.50$
 
 \medskip
 \noindent
-\textit{Justify your selection of tau*}: [answer here]
-
+We selected $\tau^* = 0.50$ because it achieved the highest
+end-to-end accuracy (90.5\%) and the highest supported recall
+(88\%) among Pareto-optimal thresholds. Compared with Always-On,
+it reduced estimated latency by 52.2\% and the false action rate
+from 66\% to 3\%. The threshold $\tau = 0.65$ yielded identical
+results on our test set.
 \end{document}
