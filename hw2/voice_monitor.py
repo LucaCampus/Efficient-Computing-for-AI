@@ -5,6 +5,7 @@ import argparse
 import json
 import math
 import os
+import sys
 import time
 import uuid
 from datetime import datetime
@@ -74,6 +75,15 @@ class IntentClassifier:
         intent_logits = self.logits(text, self.intent_tokenizer, self.classifier)
         return self.labels[int(intent_logits.argmax())]
 
+    def check_models(self):
+        for tokenizer, session, classes in (
+            (self.gate_tokenizer, self.gate, 2),
+            (self.intent_tokenizer, self.classifier, len(self.labels)),
+        ):
+            logits = self.logits("device check", tokenizer, session)
+            if logits.shape != (classes,) or not self.np.isfinite(logits).all():
+                raise RuntimeError(f"Invalid ONNX output for the model with {classes} classes.")
+
 
 def apply_intent(intent):
     global cloud_enabled, sampling_interval
@@ -133,11 +143,22 @@ def main():
     from moonshine_voice import MicTranscriber, ModelArch
     from redis.exceptions import RedisError
 
-    engine = IntentClassifier(args.model_dir, args.threshold)
+    try:
+        engine = IntentClassifier(args.model_dir, args.threshold)
+        engine.check_models()
+    except Exception as error:
+        raise RuntimeError(f"ONNX inference check failed: {error}") from error
+    print("[ONNX] Gatekeeper and intent classifier passed inference checks.")
+
+    transcript_received = False
 
     def on_line(line):
+        nonlocal transcript_received
         transcript = line.text.strip()
         if transcript:
+            if not transcript_received:
+                print("[Microphone/ASR] First transcript received.")
+                transcript_received = True
             intent = engine.predict(transcript)
             print(f"{transcript!r} -> {intent}")
             apply_intent(intent)
@@ -148,33 +169,66 @@ def main():
     humidity_key = f"{mac_address}:humidity"
 
     with create_redis_client() as redis_client:
-        sensor = adafruit_dht.DHT11(D4)
         try:
-            mic = MicTranscriber().language("en").model_arch(ModelArch.TINY_STREAMING).on_line(on_line)
+            redis_client.ping()
+        except RedisError as error:
+            print(f"[Redis Cloud] PING failed: {error}. Local sampling will continue.", file=sys.stderr)
+        else:
+            print("[Redis Cloud] PING successful. TimeSeries writes will be checked on the first upload.")
+
+        try:
+            sensor = adafruit_dht.DHT11(D4)
+        except Exception as error:
+            raise RuntimeError(f"DHT11 initialization on D4 failed: {error}") from error
+
+        sensor_online = None
+        telemetry_online = None
+        try:
             try:
-                mic.load()
-                mic.start()
+                mic = MicTranscriber().language("en").model_arch(ModelArch.TINY_STREAMING).on_line(on_line)
+            except Exception as error:
+                raise RuntimeError(f"Moonshine microphone setup failed: {error}") from error
+            try:
                 try:
+                    mic.load()
+                    mic.start()
+                except Exception as error:
+                    raise RuntimeError(f"Moonshine microphone startup failed: {error}") from error
+                try:
+                    print("[Microphone/ASR] Listener started. Say a command to verify audio capture.")
                     while True:
                         try:
                             temperature = sensor.temperature
                             humidity = sensor.humidity
+                            if temperature is None or humidity is None:
+                                raise RuntimeError("Temperature or humidity is missing")
                         except RuntimeError as error:
-                            print(f"DHT11 read failed: {error}")
+                            if sensor_online is not False:
+                                print(f"[DHT11] Read failed: {error}. Retrying on the next cycle.", file=sys.stderr)
+                            sensor_online = False
                         else:
-                            if temperature is not None and humidity is not None:
-                                now = datetime.now()
-                                print(f"{now:%Y-%m-%d %H:%M:%S.%f} - {temperature_key} = {temperature} and humidity = {humidity}")
-                                if cloud_enabled:
-                                    timestamp_ms = int(now.timestamp() * 1000)
-                                    try:
-                                        series = redis_client.ts()
-                                        series.add(temperature_key, timestamp_ms, temperature)
-                                        series.add(humidity_key, timestamp_ms, humidity)
-                                    except RedisError as error:
-                                        print(f"Redis upload failed: {error}")
+                            if sensor_online is not True:
+                                print("[DHT11] Valid temperature and humidity received.")
+                            sensor_online = True
+                            now = datetime.now()
+                            print(f"{now:%Y-%m-%d %H:%M:%S.%f} - {temperature_key} = {temperature} and humidity = {humidity}")
+                            if cloud_enabled:
+                                timestamp_ms = int(now.timestamp() * 1000)
+                                try:
+                                    series = redis_client.ts()
+                                    series.add(temperature_key, timestamp_ms, temperature)
+                                    series.add(humidity_key, timestamp_ms, humidity)
+                                except RedisError as error:
+                                    if telemetry_online is not False:
+                                        print(f"[Redis TimeSeries] Upload failed: {error}. Retrying on the next sample.", file=sys.stderr)
+                                    telemetry_online = False
                                 else:
-                                    print("Cloud telemetry is off.")
+                                    if telemetry_online is not True:
+                                        print("[Redis TimeSeries] Both sensor series accepted the sample.")
+                                    telemetry_online = True
+                            else:
+                                telemetry_online = None
+                                print("Cloud telemetry is off.")
                         time.sleep(sampling_interval)
                 finally:
                     mic.stop()
@@ -187,4 +241,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (ImportError, OSError, RuntimeError, ValueError) as error:
+        sys.exit(f"Voice monitor: {error}")
