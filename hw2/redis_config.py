@@ -1,4 +1,4 @@
-"""Redis connection settings loaded from the repository's local environment file."""
+"""Redis connection settings loaded from the current directory's environment file."""
 
 import os
 from pathlib import Path
@@ -7,7 +7,7 @@ import redis
 from dotenv import load_dotenv
 
 
-load_dotenv(Path(__file__).resolve().parents[1] / ".env.local")
+load_dotenv(Path.cwd() / ".env.local")
 
 
 def create_redis_client():
@@ -15,7 +15,7 @@ def create_redis_client():
     missing = [name for name in required if not os.getenv(name)]
     if missing:
         raise RuntimeError(
-            f"Missing Redis settings in .env.local: {', '.join(missing)}"
+            f"Missing Redis settings in the current directory's .env.local: {', '.join(missing)}"
         )
 
     return redis.Redis(

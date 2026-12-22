@@ -5,6 +5,7 @@ import argparse
 import json
 import math
 import os
+import runpy
 import sys
 import time
 import uuid
@@ -18,6 +19,15 @@ MIN_INTERVAL = 1.0
 MAX_INTERVAL = 5.0
 cloud_enabled = True
 sampling_interval = 2.0
+output_path = HW2_DIR / "monitor_output.py"
+output_options = runpy.run_path(str(output_path)) if output_path.is_file() else {}
+table_output = os.getenv("VOICE_MONITOR_TABLE") == "1"
+
+
+def report(label, message, *, file=None):
+    if table_output:
+        message = f"{label}\t{message}"
+    print(message, file=file)
 
 
 def clamp_interval(seconds):
@@ -101,18 +111,21 @@ def apply_intent(intent):
 
     if intent in ("enable_cloud", "disable_cloud"):
         cloud_enabled = intent == "enable_cloud"
-        print(f"Cloud telemetry {'enabled' if cloud_enabled else 'disabled'}.")
+        message = f"Cloud telemetry {'enabled' if cloud_enabled else 'disabled'}."
     elif intent in ("increase_interval", "decrease_interval"):
         step = 1.0 if intent == "increase_interval" else -1.0
         interval = clamp_interval(sampling_interval + step)
         if interval == sampling_interval:
             limit = "maximum" if step > 0 else "minimum"
-            print(f"Sampling interval is already at the {limit} ({interval:.1f} s).")
+            message = f"Sampling interval is already at the {limit} ({interval:.1f} s)."
         else:
             sampling_interval = interval
-            print(f"Sampling interval: {sampling_interval:.1f} s.")
+            message = f"Sampling interval: {sampling_interval:.1f} s."
     else:
-        print("No device action was executed.")
+        message = "No device action was executed."
+
+    if output_options.get("SHOW_COMMAND_RESULTS", True):
+        report("Last action", message)
 
 
 def create_redis_client():
@@ -159,7 +172,7 @@ def main():
         engine.check_models()
     except Exception as error:
         raise RuntimeError(f"ONNX inference check failed: {error}") from error
-    print("[ONNX] Gatekeeper and intent classifier passed inference checks.")
+    report("ONNX", "[ONNX] Gatekeeper and intent classifier passed inference checks.")
 
     transcript_received = False
 
@@ -168,10 +181,11 @@ def main():
         transcript = line.text.strip()
         if transcript:
             if not transcript_received:
-                print("[Microphone/ASR] First transcript received.")
+                report("Microphone", "[Microphone/ASR] First transcript received.")
                 transcript_received = True
             intent = engine.predict(transcript)
-            print(f"{transcript!r} -> {intent}")
+            if output_options.get("SHOW_TRANSCRIPTS", True):
+                report("Transcript", f"{transcript!r} -> {intent}")
             apply_intent(intent)
 
     mac_hex = f"{uuid.getnode():012x}"
@@ -183,12 +197,14 @@ def main():
         try:
             redis_client.ping()
         except RedisError as error:
-            print(
+            report(
+                "Redis",
                 f"[Redis Cloud] PING failed: {error}. Local sampling will continue.",
                 file=sys.stderr,
             )
         else:
-            print(
+            report(
+                "Redis",
                 "[Redis Cloud] PING successful. TimeSeries writes will be checked on the first upload."
             )
 
@@ -205,6 +221,7 @@ def main():
                     MicTranscriber()
                     .language("en")
                     .model_arch(ModelArch.TINY_STREAMING)
+                    .blocksize(4800)
                     .on_line(on_line)
                 )
             except Exception as error:
@@ -220,7 +237,8 @@ def main():
                         f"Moonshine microphone startup failed: {error}"
                     ) from error
                 try:
-                    print(
+                    report(
+                        "Microphone",
                         "[Microphone/ASR] Listener started. Say a command to verify audio capture."
                     )
                     while True:
@@ -231,21 +249,27 @@ def main():
                                 raise RuntimeError("Temperature or humidity is missing")
                         except RuntimeError as error:
                             if sensor_online is not False:
-                                print(
+                                report(
+                                    "DHT11",
                                     f"[DHT11] Read failed: {error}. Retrying on the next cycle.",
                                     file=sys.stderr,
                                 )
                             sensor_online = False
                         else:
                             if sensor_online is not True:
-                                print(
+                                report(
+                                    "DHT11",
                                     "[DHT11] Valid temperature and humidity received."
                                 )
                             sensor_online = True
                             now = datetime.now()
-                            print(
-                                f"{now:%Y-%m-%d %H:%M:%S.%f} - {temperature_key} = {temperature} and humidity = {humidity}"
-                            )
+                            if output_options.get("SHOW_SENSOR_SAMPLES", True):
+                                report(
+                                    "Sample",
+                                    f"{now:%H:%M:%S} | {temperature} °C | {humidity} %RH"
+                                    if table_output
+                                    else f"{now:%Y-%m-%d %H:%M:%S.%f} - {temperature_key} = {temperature} and humidity = {humidity}",
+                                )
                             if cloud_enabled:
                                 timestamp_ms = int(now.timestamp() * 1000)
                                 try:
@@ -256,20 +280,23 @@ def main():
                                     series.add(humidity_key, timestamp_ms, humidity)
                                 except RedisError as error:
                                     if telemetry_online is not False:
-                                        print(
+                                        report(
+                                            "Redis",
                                             f"[Redis TimeSeries] Upload failed: {error}. Retrying on the next sample.",
                                             file=sys.stderr,
                                         )
                                     telemetry_online = False
                                 else:
                                     if telemetry_online is not True:
-                                        print(
+                                        report(
+                                            "Redis",
                                             "[Redis TimeSeries] Both sensor series accepted the sample."
                                         )
                                     telemetry_online = True
                             else:
                                 telemetry_online = None
-                                print("Cloud telemetry is off.")
+                                if output_options.get("SHOW_CLOUD_PAUSED", True):
+                                    report("Redis", "Cloud telemetry is off.")
                         time.sleep(sampling_interval)
                 finally:
                     mic.stop()
