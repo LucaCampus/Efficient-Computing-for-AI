@@ -14,18 +14,18 @@ print("Redis Connected:", is_connected)
 
 dht_device = adafruit_dht.DHT11(D4)
 mac = uuid.getnode()
-mac_address = ':'.join(f'{(mac >> i) & 0xff:02x}' for i in range(40, -1, -8))
+mac_address = ":".join(f"{(mac >> i) & 0xFF:02x}" for i in range(40, -1, -8))
 
 check = input("Vai?")
 
 try:
-
-    while(True):
+    while True:
         timestamp = time.time()
-        formatted_datetime = datetime.fromtimestamp(timestamp).strftime('%Y-%m-%d %H:%M:%S.%f')
+        formatted_datetime = datetime.fromtimestamp(timestamp).strftime(
+            "%Y-%m-%d %H:%M:%S.%f"
+        )
         temperature = dht_device.temperature
         humidity = dht_device.humidity
-        # print(formatted_datetime, "\t", temperature, "\t", humidity, "\n")
 
         timestamp_ms = int(time.time() * 1000)
 

@@ -3,18 +3,16 @@ from moonshine_voice import MicTranscriber, ModelArch
 
 
 def show_partial(text):
-      a=0
-#     print(f'\r{text}', end='', flush=True)
+    a = 0
 
 
 def show_line(line):
-    print(f'\r{line.text}')
-    # print(f'Finalization latency: {line.last_transcription_latency_ms} ms')
+    print(f"\r{line.text}")
 
 
 mic = (
     MicTranscriber()
-    .language('en')
+    .language("en")
     .model_arch(ModelArch.TINY_STREAMING)
     .on_text(show_partial)
     .on_line(show_line)

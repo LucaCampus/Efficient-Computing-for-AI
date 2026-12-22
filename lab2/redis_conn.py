@@ -13,9 +13,5 @@ print("Redis Connected:", is_connected)
 
 timestamp_ms = int(time.time() * 1000)
 
-redis_client.ts().add(
-    f"{mac_address}:temperature", timestamp_ms, temperature
-)
-redis_client.ts().add(
-    f"{mac_address}:humidity", timestamp_ms, humidity
-)
+redis_client.ts().add(f"{mac_address}:temperature", timestamp_ms, temperature)
+redis_client.ts().add(f"{mac_address}:humidity", timestamp_ms, humidity)

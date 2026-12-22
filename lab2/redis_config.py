@@ -14,7 +14,9 @@ def create_redis_client():
     required = ("REDIS_HOST", "REDIS_PORT", "REDIS_USERNAME", "REDIS_PASSWORD")
     missing = [name for name in required if not os.getenv(name)]
     if missing:
-        raise RuntimeError(f"Missing Redis settings in .env.local: {', '.join(missing)}")
+        raise RuntimeError(
+            f"Missing Redis settings in .env.local: {', '.join(missing)}"
+        )
 
     return redis.Redis(
         host=os.environ["REDIS_HOST"],

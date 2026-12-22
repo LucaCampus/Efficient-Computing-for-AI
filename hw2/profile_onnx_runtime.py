@@ -13,7 +13,9 @@ import onnxruntime as ort
 from tokenizers import Tokenizer
 
 
-def summarize_ort_profile(profile_path: Path) -> tuple[list[dict[str, Any]], int | None]:
+def summarize_ort_profile(
+    profile_path: Path,
+) -> tuple[list[dict[str, Any]], int | None]:
     """Read an ORT trace and return per-node latency metrics and peak arena bytes."""
     events = json.loads(profile_path.read_text(encoding="utf-8"))
     node_durations: dict[tuple[str, str, str], list[float]] = defaultdict(list)
@@ -55,9 +57,15 @@ def main() -> None:
         default=Path("models"),
         help="Directory containing tokenizer.json and classifier labels.json",
     )
-    parser.add_argument("--onnx-path", type=Path, required=True, help="ONNX model to profile")
-    parser.add_argument("--repeat", type=int, default=10, help="Number of profiled inferences")
-    parser.add_argument("--summary-json", type=Path, help="Write machine-readable benchmark metrics")
+    parser.add_argument(
+        "--onnx-path", type=Path, required=True, help="ONNX model to profile"
+    )
+    parser.add_argument(
+        "--repeat", type=int, default=10, help="Number of profiled inferences"
+    )
+    parser.add_argument(
+        "--summary-json", type=Path, help="Write machine-readable benchmark metrics"
+    )
     args = parser.parse_args()
     if args.repeat < 1:
         parser.error("--repeat must be at least 1")
@@ -101,11 +109,16 @@ def main() -> None:
     intent = labels[class_id] if class_id < len(labels) else str(class_id)
     node_metrics, peak_arena = summarize_ort_profile(profile_path)
     if args.summary_json:
-        args.summary_json.write_text(json.dumps({
-            "size_bytes": args.onnx_path.stat().st_size,
-            "median_ms": statistics.median(inference_times_ms),
-            "arena_peak_bytes": peak_arena,
-        }), encoding="utf-8")
+        args.summary_json.write_text(
+            json.dumps(
+                {
+                    "size_bytes": args.onnx_path.stat().st_size,
+                    "median_ms": statistics.median(inference_times_ms),
+                    "arena_peak_bytes": peak_arena,
+                }
+            ),
+            encoding="utf-8",
+        )
 
     print("ONNX Runtime profile")
     print("--------------------")
@@ -115,18 +128,24 @@ def main() -> None:
     print(f"Inferences: {args.repeat}")
     print(f"Trace:      {profile_path}")
     print("\nModel and inference summary")
-    print(f"  ONNX file size:       {args.onnx_path.stat().st_size:,} bytes "
-          f"({args.onnx_path.stat().st_size / (1024 * 1024):.2f} MiB)")
+    print(
+        f"  ONNX file size:       {args.onnx_path.stat().st_size:,} bytes "
+        f"({args.onnx_path.stat().st_size / (1024 * 1024):.2f} MiB)"
+    )
     print(f"  Inference median:     {statistics.median(inference_times_ms):.3f} ms")
     print(f"  Inference std (pop.): {statistics.pstdev(inference_times_ms):.3f} ms")
     if peak_arena is not None:
-        print(f"  ORT CPU arena held:   {peak_arena:,} bytes "
-              f"({peak_arena / (1024 * 1024):.2f} MiB, trace maximum)")
+        print(
+            f"  ORT CPU arena held:   {peak_arena:,} bytes "
+            f"({peak_arena / (1024 * 1024):.2f} MiB, trace maximum)"
+        )
     else:
         print("  ORT CPU arena held:   unavailable in this ORT trace")
 
     print("\nPer-node metrics (ORT node events; slowest median first)")
-    print(f"{'Node':100} {'Operator':24} {'Provider':24} {'Calls':>7} {'Median (ms)':>13} {'Std (ms)':>11}")
+    print(
+        f"{'Node':100} {'Operator':24} {'Provider':24} {'Calls':>7} {'Median (ms)':>13} {'Std (ms)':>11}"
+    )
     print("-" * 186)
     for metric in sorted(node_metrics, key=lambda row: row["median_ms"], reverse=True):
         print(

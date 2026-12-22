@@ -49,21 +49,30 @@ class IntentClassifier:
         self.labels = json.loads(labels_path.read_text(encoding="utf-8-sig"))
         self.gate_tokenizer = Tokenizer.from_file(str(tokenizer_path))
         self.intent_tokenizer = Tokenizer.from_file(str(tokenizer_path))
-        for tokenizer, length in ((self.gate_tokenizer, 32), (self.intent_tokenizer, 64)):
+        for tokenizer, length in (
+            (self.gate_tokenizer, 32),
+            (self.intent_tokenizer, 64),
+        ):
             tokenizer.enable_truncation(max_length=length)
-            tokenizer.enable_padding(length=length, pad_id=tokenizer.token_to_id("[PAD]"))
+            tokenizer.enable_padding(
+                length=length, pad_id=tokenizer.token_to_id("[PAD]")
+            )
 
         options = ort.SessionOptions()
         options.intra_op_num_threads = 2
         providers = ["CPUExecutionProvider"]
         self.gate = ort.InferenceSession(str(gate_path), options, providers=providers)
-        self.classifier = ort.InferenceSession(str(classifier_path), options, providers=providers)
+        self.classifier = ort.InferenceSession(
+            str(classifier_path), options, providers=providers
+        )
 
     def logits(self, text, tokenizer, session):
         encoded = tokenizer.encode(text)
         inputs = {
             "input_ids": self.np.asarray([encoded.ids], dtype=self.np.int64),
-            "attention_mask": self.np.asarray([encoded.attention_mask], dtype=self.np.int64),
+            "attention_mask": self.np.asarray(
+                [encoded.attention_mask], dtype=self.np.int64
+            ),
         }
         return session.run(["logits"], inputs)[0][0]
 
@@ -82,7 +91,9 @@ class IntentClassifier:
         ):
             logits = self.logits("device check", tokenizer, session)
             if logits.shape != (classes,) or not self.np.isfinite(logits).all():
-                raise RuntimeError(f"Invalid ONNX output for the model with {classes} classes.")
+                raise RuntimeError(
+                    f"Invalid ONNX output for the model with {classes} classes."
+                )
 
 
 def apply_intent(intent):
@@ -164,7 +175,7 @@ def main():
             apply_intent(intent)
 
     mac_hex = f"{uuid.getnode():012x}"
-    mac_address = ":".join(mac_hex[i:i + 2] for i in range(0, 12, 2))
+    mac_address = ":".join(mac_hex[i : i + 2] for i in range(0, 12, 2))
     temperature_key = f"{mac_address}:temperature"
     humidity_key = f"{mac_address}:humidity"
 
@@ -172,9 +183,14 @@ def main():
         try:
             redis_client.ping()
         except RedisError as error:
-            print(f"[Redis Cloud] PING failed: {error}. Local sampling will continue.", file=sys.stderr)
+            print(
+                f"[Redis Cloud] PING failed: {error}. Local sampling will continue.",
+                file=sys.stderr,
+            )
         else:
-            print("[Redis Cloud] PING successful. TimeSeries writes will be checked on the first upload.")
+            print(
+                "[Redis Cloud] PING successful. TimeSeries writes will be checked on the first upload."
+            )
 
         try:
             sensor = adafruit_dht.DHT11(D4)
@@ -185,17 +201,28 @@ def main():
         telemetry_online = None
         try:
             try:
-                mic = MicTranscriber().language("en").model_arch(ModelArch.TINY_STREAMING).on_line(on_line)
+                mic = (
+                    MicTranscriber()
+                    .language("en")
+                    .model_arch(ModelArch.TINY_STREAMING)
+                    .on_line(on_line)
+                )
             except Exception as error:
-                raise RuntimeError(f"Moonshine microphone setup failed: {error}") from error
+                raise RuntimeError(
+                    f"Moonshine microphone setup failed: {error}"
+                ) from error
             try:
                 try:
                     mic.load()
                     mic.start()
                 except Exception as error:
-                    raise RuntimeError(f"Moonshine microphone startup failed: {error}") from error
+                    raise RuntimeError(
+                        f"Moonshine microphone startup failed: {error}"
+                    ) from error
                 try:
-                    print("[Microphone/ASR] Listener started. Say a command to verify audio capture.")
+                    print(
+                        "[Microphone/ASR] Listener started. Say a command to verify audio capture."
+                    )
                     while True:
                         try:
                             temperature = sensor.temperature
@@ -204,27 +231,41 @@ def main():
                                 raise RuntimeError("Temperature or humidity is missing")
                         except RuntimeError as error:
                             if sensor_online is not False:
-                                print(f"[DHT11] Read failed: {error}. Retrying on the next cycle.", file=sys.stderr)
+                                print(
+                                    f"[DHT11] Read failed: {error}. Retrying on the next cycle.",
+                                    file=sys.stderr,
+                                )
                             sensor_online = False
                         else:
                             if sensor_online is not True:
-                                print("[DHT11] Valid temperature and humidity received.")
+                                print(
+                                    "[DHT11] Valid temperature and humidity received."
+                                )
                             sensor_online = True
                             now = datetime.now()
-                            print(f"{now:%Y-%m-%d %H:%M:%S.%f} - {temperature_key} = {temperature} and humidity = {humidity}")
+                            print(
+                                f"{now:%Y-%m-%d %H:%M:%S.%f} - {temperature_key} = {temperature} and humidity = {humidity}"
+                            )
                             if cloud_enabled:
                                 timestamp_ms = int(now.timestamp() * 1000)
                                 try:
                                     series = redis_client.ts()
-                                    series.add(temperature_key, timestamp_ms, temperature)
+                                    series.add(
+                                        temperature_key, timestamp_ms, temperature
+                                    )
                                     series.add(humidity_key, timestamp_ms, humidity)
                                 except RedisError as error:
                                     if telemetry_online is not False:
-                                        print(f"[Redis TimeSeries] Upload failed: {error}. Retrying on the next sample.", file=sys.stderr)
+                                        print(
+                                            f"[Redis TimeSeries] Upload failed: {error}. Retrying on the next sample.",
+                                            file=sys.stderr,
+                                        )
                                     telemetry_online = False
                                 else:
                                     if telemetry_online is not True:
-                                        print("[Redis TimeSeries] Both sensor series accepted the sample.")
+                                        print(
+                                            "[Redis TimeSeries] Both sensor series accepted the sample."
+                                        )
                                     telemetry_online = True
                             else:
                                 telemetry_online = None
