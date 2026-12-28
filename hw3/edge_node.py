@@ -5,7 +5,9 @@ from board import D4
 
 print("[DEBUG] Initializing sensor", flush=True)
 
-dht_device = adafruit_dht.DHT11(D4)
+dht_device = adafruit_dht.DHTBase(
+    True, D4, 18000, True, max_pulses=150
+)
 
 print("[DEBUG] Sensor object created", flush=True)
 
