@@ -1,7 +1,7 @@
 import adafruit_dht
 from board import D4
 
-dht = adafruit_dht.DHT11(D4, use_pulseio=False)
+dht = adafruit_dht.DHT11(D4)
 
 try:
     print(dht.temperature, dht.humidity)
