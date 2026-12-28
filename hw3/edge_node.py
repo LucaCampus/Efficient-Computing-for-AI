@@ -1,34 +1,21 @@
 import adafruit_dht
 import time
-import traceback
 from board import D4
 
-print("[DEBUG] Initializing sensor", flush=True)
+while True:
+    dht_device = adafruit_dht.DHT11(D4, use_pulseio=False)
 
-dht_device = adafruit_dht.DHT11(D4, use_pulseio=False)
+    try:
+        temperature = dht_device.temperature
+        humidity = dht_device.humidity
 
-print("[DEBUG] Sensor object created", flush=True)
+        print(f"Temperature: {temperature}")
+        print(f"Humidity: {humidity}")
 
-try:
-    while True:
-        try:
-            print("[DEBUG] Reading temperature", flush=True)
-            temperature = dht_device.temperature
-            print("[DEBUG] Temperature:", temperature, flush=True)
+    except RuntimeError as e:
+        print(f"ERROR: {e}")
 
-            print("[DEBUG] Reading humidity", flush=True)
-            humidity = dht_device.humidity
-            print("[DEBUG] Humidity:", humidity, flush=True)
+    finally:
+        dht_device.exit()
 
-        except Exception as e:
-            print("[ERROR]", repr(e), flush=True)
-            traceback.print_exc()
-
-        time.sleep(5)
-
-except KeyboardInterrupt:
-    print("[DEBUG] Program interrupted")
-
-finally:
-    print("[DEBUG] Releasing sensor")
-    dht_device.exit()
+    time.sleep(5)
