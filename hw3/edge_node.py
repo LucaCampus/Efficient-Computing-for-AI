@@ -1,25 +1,34 @@
-import json
 import adafruit_dht
-import uuid
 import time
+import traceback
 from board import D4
 
+print("[DEBUG] Initializing sensor", flush=True)
 
-BROKER = "broker.emqx.io"
-PORT = 1883
+dht_device = adafruit_dht.DHT11(D4, use_pulseio=False)
 
-dht_device = adafruit_dht.DHT11(D4)
-mac = uuid.getnode()
-mac_address = ":".join(f"{(mac >> i) & 0xFF:02x}" for i in range(40, -1, -8))
+print("[DEBUG] Sensor object created", flush=True)
 
-def main():
-    sampling_interval = 5
-    temp_threshold = 25.0
-
+try:
     while True:
-        temperature = dht_device.temperature
-        humidity = dht_device.humidity
-        timestamp_ms = int(time.time() * 1000)
+        try:
+            print("[DEBUG] Reading temperature", flush=True)
+            temperature = dht_device.temperature
+            print("[DEBUG] Temperature:", temperature, flush=True)
 
-        print(temperature, "\t", humidity)
-        time.sleep(sampling_interval)
+            print("[DEBUG] Reading humidity", flush=True)
+            humidity = dht_device.humidity
+            print("[DEBUG] Humidity:", humidity, flush=True)
+
+        except Exception as e:
+            print("[ERROR]", repr(e), flush=True)
+            traceback.print_exc()
+
+        time.sleep(5)
+
+except KeyboardInterrupt:
+    print("[DEBUG] Program interrupted")
+
+finally:
+    print("[DEBUG] Releasing sensor")
+    dht_device.exit()
