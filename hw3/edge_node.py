@@ -23,12 +23,10 @@ def publisher(client, topic, payload):
     
 
 
-
-
 def on_connect(client, userdata, flags, reason_code, properties):
     print(f"Connected with result code {reason_code}")
     client.subscribe(userdata["config_subscriber_topic"])
-
+    return
 
 def on_message(client, userdata, msg):
     lock = userdata["lock"]
@@ -55,10 +53,12 @@ def on_message(client, userdata, msg):
         userdata["temp_threshold"] = new_temp_threshold
     
     print("Valid Message")
+    return
 
 def subscriber(client, broker, port):
     client.on_connect = on_connect
     client.on_message = on_message
+    return
 
 
 
@@ -74,7 +74,7 @@ def main():
 
     mac_hex = f"{uuid.getnode():012x}"
     mac_address = ":".join(mac_hex[i : i + 2] for i in range(0, 12, 2))
-
+   
     publisher_topic =  "ecai27/group8/telemetry"
     subscriber_topic = f"ecai27/group8/config/{mac_address}"
 
