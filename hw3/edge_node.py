@@ -82,7 +82,7 @@ def main():
 
     config = {
         "sampling_interval": 5,
-        "temp_threshold": 25.0,
+        "temp_threshold": 10.0,
         "config_subscriber_topic" : subscriber_topic,
         "lock" : lock
     }
