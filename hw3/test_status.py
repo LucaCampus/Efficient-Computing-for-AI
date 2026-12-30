@@ -36,9 +36,9 @@ class Client:
         return response.json()
 
     def put_config(self, mac_address, body):
-        response = requests.get(
+        response = requests.put(
                     f"{self.base_url}/config/{mac_address}",
-                params = {"body" : body}
+                    json = body
                 )
         response.raise_for_status()
         return response.json()
