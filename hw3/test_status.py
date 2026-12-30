@@ -16,5 +16,5 @@ class Client:
 
 
 if __name__ == "__main__":
-    client = Client("p-e584b0e3-c476-4447-b234-29cccdd31031", 8080)
+    client = Client("localhost", 8080)
     print(client.get_status())
