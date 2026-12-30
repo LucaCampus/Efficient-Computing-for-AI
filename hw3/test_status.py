@@ -26,6 +26,15 @@ class Client:
         response.raise_for_status()
         return response.json()
 
+    def get_alerts(self, mac_address, limit=10):
+        response = requests.get(
+                    f"{self.base_url}/alerts/{mac_address}",
+                params = {"limit" : limit}
+                )
+        response.raise_for_status()
+        return response.json()
+        
+
 
 if __name__ == "__main__":
     client = Client(
@@ -35,4 +44,4 @@ if __name__ == "__main__":
     mac_hex = f"{uuid.getnode():012x}"
     mac_address = ":".join(mac_hex[i : i + 2] for i in range(0, 12, 2))
        
-    print(client.get_stats(mac_address=mac_address, limit=5))
+    print(client.get_alerts(mac_address=mac_address, limit=5))
