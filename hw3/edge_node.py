@@ -30,12 +30,17 @@ def on_connect(client, userdata, flags, reason_code, properties):
 
     client.subscribe(userdata["config_subscriber_topic"])
 
-    response = requests.get(
-        f"{userdata['server_url']}/config/{userdata['mac_address']}",
-        timeout=5
-    )
-    response.raise_for_status()
-    config = response.json()
+    try:
+        response = requests.get(
+            f"{userdata['server_url']}/config/{userdata['mac_address']}",
+            timeout=5
+        )
+        response.raise_for_status()
+        config = response.json()
+
+    except requests.RequestException as e:
+        print(f"Configuration request failed: {e}")
+        return
 
     with userdata["lock"]:
         userdata["sampling_interval"] = config["sampling_interval"]
