@@ -19,7 +19,8 @@ class Client:
     
     def get_stats(self, mac_address, limit=10):
         response = requests.get(
-            f"{self.base_url}/stats/{mac_address}?{limit}",
+            f"{self.base_url}/stats/{mac_address}",
+	    params = {"limit" : limit}
         )
 
         response.raise_for_status()
@@ -34,4 +35,4 @@ if __name__ == "__main__":
     mac_hex = f"{uuid.getnode():012x}"
     mac_address = ":".join(mac_hex[i : i + 2] for i in range(0, 12, 2))
        
-    print(client.get_stats(mac_address=mac_address))
+    print(client.get_stats(mac_address=mac_address, limit=5))
