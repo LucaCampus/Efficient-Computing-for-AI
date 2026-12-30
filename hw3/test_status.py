@@ -16,5 +16,5 @@ class Client:
 
 
 if __name__ == "__main__":
-    client = Client("https://e584b0e3-c476-4447-b234-29cccdd31031.deepnoteproject.com/", 8080)
+    client = Client("e584b0e3-c476-4447-b234-29cccdd31031.deepnoteproject.com", 8080)
     print(client.get_status())
