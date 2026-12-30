@@ -1,4 +1,5 @@
 import json
+import requests
 
 import adafruit_dht
 import time
@@ -24,9 +25,23 @@ def publisher(client, topic, payload):
 
 
 def on_connect(client, userdata, flags, reason_code, properties):
-    print(f"Connected with result code {reason_code}")
+    if reason_code != 0:
+        return
+
     client.subscribe(userdata["config_subscriber_topic"])
-    return
+
+    response = requests.get(
+        f"{userdata['server_url']}/config/{userdata['mac_address']}",
+        timeout=5
+    )
+    response.raise_for_status()
+    config = response.json()
+
+    with userdata["lock"]:
+        userdata["sampling_interval"] = config["sampling_interval"]
+        userdata["temp_threshold"] = config["temp_threshold"]
+
+    userdata["config_ready"].set()
 
 def on_message(client, userdata, msg):
     lock = userdata["lock"]
@@ -81,10 +96,9 @@ def main():
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 
     config = {
-        "sampling_interval": 5,
-        "temp_threshold": 10.0,
-        "config_subscriber_topic" : subscriber_topic,
-        "lock" : lock
+        "config_subscriber_topic": subscriber_topic,
+        "lock": lock,
+        "config_ready": threading.Event()
     }
 
     client.user_data_set(config)
@@ -95,6 +109,7 @@ def main():
 
 
     try:
+        config["config_ready"].wait()
         while True:
             try:
 

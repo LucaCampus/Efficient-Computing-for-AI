@@ -54,7 +54,7 @@ if __name__ == "__main__":
 
     body = {
         'sampling_interval' : 10,
-        'temp_threshold' : 20
+        'temp_threshold' : 20.0
     }
     
     print(client.put_config(mac_address=mac_address, body=body))
