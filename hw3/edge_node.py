@@ -96,6 +96,8 @@ def main():
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 
     config = {
+        "server_url": "https://e584b0e3-c476-4447-b234-29cccdd31031.deepnoteproject.com:443",
+        "mac_address": mac_address,
         "config_subscriber_topic": subscriber_topic,
         "lock": lock,
         "config_ready": threading.Event()
