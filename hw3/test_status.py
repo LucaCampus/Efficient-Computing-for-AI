@@ -1,5 +1,6 @@
 import requests
 import uuid
+import json
 
 
 class Client:
@@ -33,7 +34,14 @@ class Client:
                 )
         response.raise_for_status()
         return response.json()
-        
+
+    def put_config(self, mac_address, body):
+        response = requests.get(
+                    f"{self.base_url}/config/{mac_address}",
+                params = {"body" : body}
+                )
+        response.raise_for_status()
+        return response.json()
 
 
 if __name__ == "__main__":
@@ -43,5 +51,10 @@ if __name__ == "__main__":
     )
     mac_hex = f"{uuid.getnode():012x}"
     mac_address = ":".join(mac_hex[i : i + 2] for i in range(0, 12, 2))
-       
-    print(client.get_alerts(mac_address=mac_address, limit=5))
+
+    body = {
+        'sampling_interval' : 10,
+        'temp_threshold' : 20
+    }
+    
+    print(client.put_config(mac_address=mac_address, body=body))
