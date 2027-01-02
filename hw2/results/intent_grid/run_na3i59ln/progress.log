@@ -1,0 +1,116 @@
+int4__fp32__fp32  
+Convert to opset 21  
+INT4 quantization  
+Validate ONNX  
+Verify weights  
+int4__fp32__fp32 ok   
+int4__fp32__int4  
+Prepare linear layers  
+Convert to opset 21  
+INT4 quantization  
+Validate ONNX  
+Verify weights  
+int4__fp32__int4 ok   
+int4__fp32__dyn8_full  
+Prepare linear layers  
+Dynamic INT8  
+Convert to opset 21  
+INT4 quantization  
+Validate ONNX  
+Verify weights  
+int4__fp32__dyn8_full ok   
+int4__fp32__static8  
+Static INT8 calibration  
+Convert to opset 21  
+INT4 quantization  
+Validate ONNX  
+Verify weights  
+int4__fp32__static8 ok   
+int4__int4__fp32  
+Convert to opset 21  
+INT4 quantization  
+Validate ONNX  
+Verify weights  
+int4__int4__fp32 ok   
+int4__int4__int4  
+Prepare linear layers  
+Convert to opset 21  
+INT4 quantization  
+Validate ONNX  
+Verify weights  
+int4__int4__int4 ok   
+int4__int4__dyn8_full  
+Prepare linear layers  
+Dynamic INT8  
+Convert to opset 21  
+INT4 quantization  
+Validate ONNX  
+Verify weights  
+int4__int4__dyn8_full ok   
+int4__int4__static8  
+Convert to opset 21  
+INT4 quantization  
+Validate ONNX  
+Verify weights  
+int4__int4__static8 ok   
+int4__dyn8_full__fp32  
+Prepare linear layers  
+Dynamic INT8  
+Convert to opset 21  
+INT4 quantization  
+Validate ONNX  
+Verify weights  
+int4__dyn8_full__fp32 ok   
+int4__dyn8_full__int4  
+Prepare linear layers  
+Dynamic INT8  
+Convert to opset 21  
+INT4 quantization  
+Validate ONNX  
+Verify weights  
+int4__dyn8_full__int4 ok   
+int4__dyn8_full__dyn8_full  
+Prepare linear layers  
+Dynamic INT8  
+Convert to opset 21  
+INT4 quantization  
+Validate ONNX  
+Verify weights  
+int4__dyn8_full__dyn8_full ok   
+int4__dyn8_full__static8  
+Prepare linear layers  
+Dynamic INT8  
+Convert to opset 21  
+INT4 quantization  
+Validate ONNX  
+Verify weights  
+int4__dyn8_full__static8 ok   
+int4__static8__fp32  
+Static INT8 calibration  
+Convert to opset 21  
+INT4 quantization  
+Validate ONNX  
+Verify weights  
+int4__static8__fp32 ok   
+int4__static8__int4  
+Prepare linear layers  
+Convert to opset 21  
+INT4 quantization  
+Validate ONNX  
+Verify weights  
+int4__static8__int4 ok   
+int4__static8__dyn8_full  
+Prepare linear layers  
+Dynamic INT8  
+Convert to opset 21  
+INT4 quantization  
+Validate ONNX  
+Verify weights  
+int4__static8__dyn8_full ok   
+int4__static8__static8  
+Static INT8 calibration  
+Convert to opset 21  
+INT4 quantization  
+Validate ONNX  
+Verify weights  
+int4__static8__static8 ok   

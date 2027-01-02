@@ -1,0 +1,5 @@
+candidate,file
+FP32,baseline_intent_classifier.onnx
+INT4,baseline_w_int4.onnx
+Dynamic INT8,baseline_d_8bitF.onnx
+Static INT8,baseline_s_int8QDQ.onnx
