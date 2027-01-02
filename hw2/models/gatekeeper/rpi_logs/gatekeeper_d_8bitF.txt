@@ -4,32 +4,32 @@ Text:       Let's disconnect the humidity sensor from the cloud.
 Model:      /home/Efficient-Computing-for-AI/hw2/models/gatekeeper/gatekeeper_d_8bitF.onnx
 Intent:     supported
 Inferences: 100
-Trace:      /tmp/tmp7orrvdtv/intent_inference_2027-01-02_12-52-06_166.json
+Trace:      /tmp/tmpylwl9adm/intent_inference_2027-01-02_13-01-47_616.json
 
 Model and inference summary
-  ONNX file size:       38,142,626 bytes (36.38 MiB)
-  Inference median:     0.900 ms
-  Inference std (pop.): 0.914 ms
+  ONNX file size:       38,142,758 bytes (36.38 MiB)
+  Inference median:     0.899 ms
+  Inference std (pop.): 0.129 ms
   ORT CPU arena held:   1,068,622 bytes (1.02 MiB, trace maximum)
 
 Per-node metrics (ORT node events; slowest median first)
 Node                                                                                                 Operator                 Provider                   Calls   Median (ms)    Std (ms)
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-/proj/MatMul_quant                                                                                   DynamicQuantizeMatMul    CPUExecutionProvider         100        0.0850      0.8017
-/conv1d/Conv                                                                                         FusedConv                CPUExecutionProvider         100        0.0570      0.0083
-/Where                                                                                               Where                    CPUExecutionProvider         100        0.0410      0.0041
-/classifier/classifier.0/Gemm_MatMul_quant                                                           DynamicQuantizeMatMul    CPUExecutionProvider         100        0.0365      0.0020
-/embedding/Gather                                                                                    Gather                   CPUExecutionProvider         100        0.0360      0.0201
-/classifier/classifier.3/Gemm_MatMul_quant                                                           DynamicQuantizeMatMul    CPUExecutionProvider         100        0.0320      0.0059
-/Mul                                                                                                 Mul                      CPUExecutionProvider         100        0.0300      0.0048
-/Transpose                                                                                           Transpose                CPUExecutionProvider         100        0.0290      0.0065
-/Concat                                                                                              Concat                   CPUExecutionProvider         100        0.0280      0.0051
-/ReduceSum_1                                                                                         ReduceSum                CPUExecutionProvider         100        0.0270      0.0037
-/ReduceMax                                                                                           ReduceMax                CPUExecutionProvider         100        0.0240      0.0038
-/Unsqueeze                                                                                           Unsqueeze                CPUExecutionProvider         100        0.0230      0.0039
-/ReduceSum                                                                                           ReduceSum                CPUExecutionProvider         100        0.0230      0.0056
-/Div                                                                                                 Div                      CPUExecutionProvider         100        0.0230      0.0037
-/Equal                                                                                               Equal                    CPUExecutionProvider         100        0.0230      0.0086
-/Clip                                                                                                Clip                     CPUExecutionProvider         100        0.0220      0.0047
-/Cast                                                                                                Cast                     CPUExecutionProvider         100        0.0210      0.0055
-/classifier/classifier.1/Relu                                                                        Relu                     CPUExecutionProvider         100        0.0210      0.0022
+/proj/MatMul_quant                                                                                   DynamicQuantizeMatMul    CPUExecutionProvider         100        0.0850      0.0205
+/conv1d/Conv                                                                                         FusedConv                CPUExecutionProvider         100        0.0560      0.0082
+/Where                                                                                               Where                    CPUExecutionProvider         100        0.0420      0.0048
+/embedding/Gather                                                                                    Gather                   CPUExecutionProvider         100        0.0385      0.0194
+/classifier/classifier.0/Gemm_MatMul_quant                                                           DynamicQuantizeMatMul    CPUExecutionProvider         100        0.0360      0.0019
+/classifier/classifier.3/Gemm_MatMul_quant                                                           DynamicQuantizeMatMul    CPUExecutionProvider         100        0.0320      0.0058
+/Mul                                                                                                 Mul                      CPUExecutionProvider         100        0.0300      0.0067
+/Transpose                                                                                           Transpose                CPUExecutionProvider         100        0.0280      0.0059
+/Concat                                                                                              Concat                   CPUExecutionProvider         100        0.0280      0.0034
+/ReduceSum_1                                                                                         ReduceSum                CPUExecutionProvider         100        0.0270      0.0034
+/Unsqueeze                                                                                           Unsqueeze                CPUExecutionProvider         100        0.0240      0.0056
+/ReduceMax                                                                                           ReduceMax                CPUExecutionProvider         100        0.0240      0.0061
+/Div                                                                                                 Div                      CPUExecutionProvider         100        0.0230      0.0053
+/Equal                                                                                               Equal                    CPUExecutionProvider         100        0.0230      0.0032
+/ReduceSum                                                                                           ReduceSum                CPUExecutionProvider         100        0.0220      0.0011
+/Clip                                                                                                Clip                     CPUExecutionProvider         100        0.0220      0.0066
+/Cast                                                                                                Cast                     CPUExecutionProvider         100        0.0215      0.0037
+/classifier/classifier.1/Relu                                                                        Relu                     CPUExecutionProvider         100        0.0210      0.0033
