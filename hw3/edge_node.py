@@ -1,27 +1,18 @@
 import json
-import requests
-
-import adafruit_dht
+import threading
 import time
 import traceback
-from board import D4
-
-import paho.mqtt.client as mqtt
-
 import uuid
 
-import threading
-
-from datetime import datetime
-from zoneinfo import ZoneInfo
-
+import adafruit_dht
+import paho.mqtt.client as mqtt
+import requests
+from board import D4
 
 
 def publisher(client, topic, payload):
     client.publish(topic, json.dumps(payload))
     print("Message Published!\n")
-    return
-    
 
 
 def on_connect(client, userdata, flags, reason_code, properties):
@@ -33,7 +24,7 @@ def on_connect(client, userdata, flags, reason_code, properties):
     try:
         response = requests.get(
             f"{userdata['server_url']}/config/{userdata['mac_address']}",
-            timeout=5
+            timeout=5,
         )
         response.raise_for_status()
         config = response.json()
@@ -48,54 +39,48 @@ def on_connect(client, userdata, flags, reason_code, properties):
 
     userdata["config_ready"].set()
 
+
 def on_message(client, userdata, msg):
-    lock = userdata["lock"]
+    try:
+        payload = json.loads(msg.payload)
+        sampling_interval = payload["sampling_interval"]
+        temp_threshold = payload["temp_threshold"]
+    except (ValueError, KeyError, TypeError) as e:
+        print(f"Invalid configuration message: {e}")
+        return
 
-    payload = json.loads(msg.payload.decode("utf-8"))
-
-    new_temp_threshold = payload["temp_threshold"]
-    new_sampling_interval = payload["sampling_interval"]
-
-    if (new_sampling_interval < 1 or new_sampling_interval > 30):
+    if type(sampling_interval) not in (int, float) or not 1 <= sampling_interval <= 30:
         print("Invalid sampling interval value")
         return
-    
-    if not(isinstance(new_temp_threshold, float)):
-        print("Invalid Temperature Value")
+
+    if not isinstance(temp_threshold, float):
+        print("Invalid temperature value")
         return
 
-    if(new_sampling_interval != userdata["sampling_interval"]):
-        print(f"Sampling Interval: {userdata["sampling_interval"]}->{new_sampling_interval}\n")
-    if(new_temp_threshold != userdata["temp_threshold"]):
-        print(f"Temperature Threshold: {userdata["temp_threshold"]}->{new_temp_threshold}\n")
-    with lock:
-        userdata["sampling_interval"] = new_sampling_interval
-        userdata["temp_threshold"] = new_temp_threshold
-    
-    print("Valid Message")
-    return
+    with userdata["lock"]:
+        if sampling_interval != userdata.get("sampling_interval"):
+            print(f"Sampling interval: {userdata.get('sampling_interval')} -> {sampling_interval}")
+        if temp_threshold != userdata.get("temp_threshold"):
+            print(f"Temperature threshold: {userdata.get('temp_threshold')} -> {temp_threshold}")
+        userdata["sampling_interval"] = sampling_interval
+        userdata["temp_threshold"] = temp_threshold
 
-def subscriber(client, broker, port):
-    client.on_connect = on_connect
-    client.on_message = on_message
-    return
-
-
+    userdata["config_ready"].set()
+    print("Valid message")
 
 
 def main():
-
     lock = threading.Lock()
 
-    BROKER = "broker.emqx.io"
-    PORT = 1883
+    broker = "broker.emqx.io"
+    port = 1883
 
     dht_device = adafruit_dht.DHT11(D4, use_pulseio=True)
 
     mac_hex = f"{uuid.getnode():012x}"
     mac_address = ":".join(mac_hex[i : i + 2] for i in range(0, 12, 2))
-   
-    publisher_topic =  "ecai27/group8/telemetry"
+
+    publisher_topic = "ecai27/group8/telemetry"
     subscriber_topic = f"ecai27/group8/config/{mac_address}"
 
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
@@ -105,17 +90,17 @@ def main():
         "mac_address": mac_address,
         "config_subscriber_topic": subscriber_topic,
         "lock": lock,
-        "config_ready": threading.Event()
+        "config_ready": threading.Event(),
     }
 
     client.user_data_set(config)
 
-    subscriber(client, BROKER, PORT)
-    client.connect(BROKER, PORT)
-    client.loop_start()
-
+    client.on_connect = on_connect
+    client.on_message = on_message
 
     try:
+        client.connect(broker, port)
+        client.loop_start()
         config["config_ready"].wait()
         while True:
             try:
@@ -136,16 +121,11 @@ def main():
                     "humidity": humidity,
                     "config": {
                         "sampling_interval": sampling_interval,
-                        "temp_threshold": temp_threshold
-                    }
+                        "temp_threshold": temp_threshold,
+                    },
                 }
 
                 publisher(client, publisher_topic, payload)
-
-                
-
-
-
             except Exception as e:
                 print("[ERROR]", repr(e), flush=True)
                 traceback.print_exc()
@@ -159,7 +139,7 @@ def main():
         dht_device.exit()
         client.disconnect()
         client.loop_stop()
-    
 
 
-main()
+if __name__ == "__main__":
+    main()
