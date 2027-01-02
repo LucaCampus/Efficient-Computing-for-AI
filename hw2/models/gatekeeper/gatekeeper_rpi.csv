@@ -1,0 +1,10 @@
+candidate,file,accuracy_pct,delta_pp,size_MB,median_ms,arena_peak_MB
+INT4 extended,gatekeeper_int4_extended.onnx,,,5.215279,0.9762544998466183,1.059118
+INT4,gatekeeper_int4.onnx,,,5.243122,0.9169954998924368,1.091684
+Static INT8 extended,gatekeeper_s_int8QDQ_extended.onnx,,,9.560371,1.1523184998623037,1.068726
+Dynamic INT8 extended (reduced range),gatekeeper_d_8bitT_extended.onnx,,,9.574037,0.9707540000363224,1.068623
+Dynamic INT8 extended (full range),gatekeeper_d_8bitF_extended.onnx,,,9.574037,0.9846245002336218,1.068623
+Dynamic INT8 (full range),gatekeeper_d_8bitF.onnx,,,38.142626,0.9002174999750423,1.068622
+Dynamic INT8 (reduced range),gatekeeper_d_8bitT.onnx,,,38.142626,0.9058195000761771,1.068622
+Static INT8,gatekeeper_s_int8QDQ.onnx,,,38.144879,1.1744754999654106,1.068652
+FP32,gatekeeper_fp32.onnx,,,38.192708,0.8739864999824931,1.125412

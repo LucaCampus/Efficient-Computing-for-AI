@@ -1,0 +1,35 @@
+ONNX Runtime profile
+--------------------
+Text:       Let's disconnect the humidity sensor from the cloud.
+Model:      /home/Efficient-Computing-for-AI/hw2/models/gatekeeper/gatekeeper_fp32.onnx
+Intent:     supported
+Inferences: 100
+Trace:      /tmp/tmpdq0it__1/intent_inference_2027-01-02_12-52-00_841.json
+
+Model and inference summary
+  ONNX file size:       38,192,708 bytes (36.42 MiB)
+  Inference median:     0.874 ms
+  Inference std (pop.): 0.155 ms
+  ORT CPU arena held:   1,125,412 bytes (1.07 MiB, trace maximum)
+
+Per-node metrics (ORT node events; slowest median first)
+Node                                                                                                 Operator                 Provider                   Calls   Median (ms)    Std (ms)
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/conv1d/Conv                                                                                         FusedConv                CPUExecutionProvider         100        0.0570      0.0128
+/proj/MatMul                                                                                         MatMul                   CPUExecutionProvider         100        0.0510      0.0157
+/Where                                                                                               Where                    CPUExecutionProvider         100        0.0440      0.0287
+/embedding/Gather                                                                                    Gather                   CPUExecutionProvider         100        0.0420      0.0180
+/Concat                                                                                              Concat                   CPUExecutionProvider         100        0.0320      0.0046
+fused /classifier/classifier.0/Gemm                                                                  FusedGemm                CPUExecutionProvider         100        0.0320      0.0068
+/Transpose                                                                                           Transpose                CPUExecutionProvider         100        0.0300      0.0076
+/Mul                                                                                                 Mul                      CPUExecutionProvider         100        0.0290      0.0048
+/proj/Add                                                                                            Add                      CPUExecutionProvider         100        0.0280      0.0088
+/ReduceMax                                                                                           ReduceMax                CPUExecutionProvider         100        0.0270      0.0133
+/ReduceSum_1                                                                                         ReduceSum                CPUExecutionProvider         100        0.0260      0.0017
+/classifier/classifier.3/Gemm                                                                        Gemm                     CPUExecutionProvider         100        0.0260      0.0055
+/Equal                                                                                               Equal                    CPUExecutionProvider         100        0.0240      0.0071
+/Unsqueeze                                                                                           Unsqueeze                CPUExecutionProvider         100        0.0230      0.0068
+/Cast                                                                                                Cast                     CPUExecutionProvider         100        0.0230      0.0061
+/ReduceSum                                                                                           ReduceSum                CPUExecutionProvider         100        0.0230      0.0012
+/Clip                                                                                                Clip                     CPUExecutionProvider         100        0.0230      0.0043
+/Div                                                                                                 Div                      CPUExecutionProvider         100        0.0230      0.0034
