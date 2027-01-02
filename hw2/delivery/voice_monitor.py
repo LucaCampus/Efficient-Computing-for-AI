@@ -156,6 +156,7 @@ def main():
     sampling_interval = clamp_interval(args.interval)
 
     import adafruit_dht
+    import sounddevice as sd
     from board import D4
     from moonshine_voice import MicTranscriber, ModelArch
     from redis.exceptions import RedisError
@@ -209,10 +210,13 @@ def main():
         telemetry_online = None
         try:
             try:
+                sample_rate = int(sd.query_devices(kind="input")["default_samplerate"])
+                report("Microphone", f"Using microphone sample rate: {sample_rate} Hz.")
                 mic = (
                     MicTranscriber()
                     .language("en")
                     .model_arch(ModelArch.TINY_STREAMING)
+                    .samplerate(sample_rate)
                     .blocksize(4800)
                     .on_line(on_line)
                 )
