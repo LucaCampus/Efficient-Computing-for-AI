@@ -1,10 +1,10 @@
 candidate,file,accuracy_pct,delta_pp
-FP32,gatekeeper_fp32.onnx,,
-INT4,gatekeeper_int4.onnx,,
-Dynamic INT8 (full range),gatekeeper_d_8bitF.onnx,,
-Dynamic INT8 (reduced range),gatekeeper_d_8bitT.onnx,,
-Static INT8,gatekeeper_s_int8QDQ.onnx,,
-INT4 extended,gatekeeper_int4_extended.onnx,,
-Dynamic INT8 extended (full range),gatekeeper_d_8bitF_extended.onnx,,
-Dynamic INT8 extended (reduced range),gatekeeper_d_8bitT_extended.onnx,,
-Static INT8 extended,gatekeeper_s_int8QDQ_extended.onnx,,
+FP32,gatekeeper_fp32.onnx,95.0,0.0
+INT4,gatekeeper_int4.onnx,94.5,-0.5000000000000004
+Dynamic INT8 (full range),gatekeeper_d_8bitF.onnx,95.0,0.0
+Dynamic INT8 (reduced range),gatekeeper_d_8bitT.onnx,95.0,0.0
+Static INT8,gatekeeper_s_int8QDQ.onnx,95.0,0.0
+INT4 extended,gatekeeper_int4_extended.onnx,94.5,-0.5000000000000004
+Dynamic INT8 extended (full range),gatekeeper_d_8bitF_extended.onnx,95.0,0.0
+Dynamic INT8 extended (reduced range),gatekeeper_d_8bitT_extended.onnx,95.0,0.0
+Static INT8 extended,gatekeeper_s_int8QDQ_extended.onnx,95.0,0.0
