@@ -20,7 +20,7 @@ def draw_table(rows):
     lines = ["VOICE MONITOR  |  Ctrl+C to stop", "-" * width]
     for label, message in rows.items():
         message = "".join(char for char in message if char.isprintable())
-        lines.append(f"{label:<14} | {message}")
+        lines.append(f"{label:<18} | {message}")
     print("\033[H\033[J" + "\r\n".join(line[:width] for line in lines), end="", flush=True)
 
 
@@ -38,7 +38,8 @@ def main():
         env.pop("VOICE_MONITOR_TABLE", None)
 
     rows = {"ONNX": "Starting...", "Microphone": "Waiting...", "DHT11": "Waiting...",
-            "Redis": "Waiting...", "Sample": "-", "Transcript": "-", "Last action": "-"}
+            "Redis": "Waiting...", "Cloud enabled": "-", "Sampling interval": "-",
+            "Sample": "-", "Transcript": "-", "Last action": "-"}
     visible = {"Sample": SHOW_SENSOR_SAMPLES, "Transcript": SHOW_TRANSCRIPTS,
                "Last action": SHOW_COMMAND_RESULTS}
     rows = {label: message for label, message in rows.items() if visible.get(label, True)}

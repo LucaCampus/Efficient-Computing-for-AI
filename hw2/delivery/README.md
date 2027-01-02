@@ -41,7 +41,7 @@ For the optional live terminal table, launch the same monitor through:
 python hw2/delivery/monitor_output.py
 ```
 
-The table updates sensor readings, Redis status, transcripts and the latest action in place. Press `Ctrl+C` to stop. If the output is redirected or the terminal is non-interactive, the launcher prints regular logs.
+The table updates sensor readings, Redis status, the current cloud-enabled flag and sampling interval, transcripts and the latest action in place. Press `Ctrl+C` to stop. If the output is redirected or the terminal is non-interactive, the launcher prints regular logs.
 
 Both commands accept the same arguments:
 

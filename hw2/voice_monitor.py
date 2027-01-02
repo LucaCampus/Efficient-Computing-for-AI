@@ -28,6 +28,12 @@ def report(label, message, *, file=None):
     print(message, file=file, flush=True)
 
 
+def report_state():
+    if table_output:
+        report("Cloud enabled", str(cloud_enabled))
+        report("Sampling interval", f"{sampling_interval:.1f} s")
+
+
 def clamp_interval(seconds):
     return max(MIN_INTERVAL, min(MAX_INTERVAL, seconds))
 
@@ -118,6 +124,7 @@ def apply_intent(intent):
         message = "No device action was executed."
 
     report("Last action", message)
+    report_state()
 
 
 def create_redis_client():
@@ -154,6 +161,7 @@ def main():
     if not math.isfinite(args.interval):
         parser.error("--interval must be finite")
     sampling_interval = clamp_interval(args.interval)
+    report_state()
 
     import adafruit_dht
     import sounddevice as sd
