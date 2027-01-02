@@ -1,4 +1,4 @@
-"""Console switches and launcher for voice_monitor.py."""
+"""Display live voice-monitor status in an interactive terminal."""
 
 import os
 import shutil
@@ -25,40 +25,50 @@ def draw_table(rows):
 
 
 def main():
-    from dotenv import load_dotenv
-
-    load_dotenv(Path.cwd() / ".env.local", override=True)
     monitor = Path(__file__).with_name("voice_monitor.py")
     command = [sys.executable, "-u", str(monitor), *sys.argv[1:]]
-    compact = COMPACT_OUTPUT and sys.stdout.isatty() and os.environ.get("TERM") != "dumb"
-    if SHOW_MIC_OVERFLOW and not compact:
+    if "--help" in sys.argv or "-h" in sys.argv:
         return subprocess.call(command)
 
+    compact = COMPACT_OUTPUT and sys.stdout.isatty() and os.environ.get("TERM") != "dumb"
     env = os.environ.copy()
     if compact:
         env["VOICE_MONITOR_TABLE"] = "1"
+    else:
+        env.pop("VOICE_MONITOR_TABLE", None)
+
+    rows = {"ONNX": "Starting...", "Microphone": "Waiting...", "DHT11": "Waiting...",
+            "Redis": "Waiting...", "Sample": "-", "Transcript": "-", "Last action": "-"}
+    visible = {"Sample": SHOW_SENSOR_SAMPLES, "Transcript": SHOW_TRANSCRIPTS,
+               "Last action": SHOW_COMMAND_RESULTS}
+    rows = {label: message for label, message in rows.items() if visible.get(label, True)}
+    if compact:
         print("\033[?1049h", end="", flush=True)
-    rows = {}
+        draw_table(rows)
     try:
-        with subprocess.Popen(
-            command, stdout=subprocess.PIPE, text=True, errors="replace", env=env,
-            stderr=subprocess.STDOUT if compact else None,
-        ) as process:
+        with subprocess.Popen(command, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT if compact else None,
+                              text=True, errors="replace", env=env) as process:
             try:
                 for line in process.stdout:
                     message = line.rstrip("\r\n")
-                    if not SHOW_MIC_OVERFLOW and message == "MicTranscriber: input overflow":
+                    if not message or (not SHOW_MIC_OVERFLOW and message == "MicTranscriber: input overflow"):
                         continue
                     if compact:
                         label, separator, value = message.partition("\t")
-                        if message:
-                            rows[label if separator else "Diagnostics"] = value if separator else message
-                            draw_table(rows)
+                        if not visible.get(label, True):
+                            continue
+                        if label == "Redis" and value == "Cloud telemetry is off." and not SHOW_CLOUD_PAUSED:
+                            continue
+                        rows[label if separator else "Diagnostics"] = value if separator else message
+                        draw_table(rows)
                     else:
-                        print(line, end="", flush=True)
+                        print(message, flush=True)
             except KeyboardInterrupt:
-                # The terminal also interrupts the child so it can release the devices.
-                pass
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.terminate()
             result = process.wait()
     finally:
         if compact:
