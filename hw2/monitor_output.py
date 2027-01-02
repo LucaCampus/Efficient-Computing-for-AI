@@ -1,6 +1,7 @@
 """Display live voice-monitor status in an interactive terminal."""
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -15,13 +16,25 @@ SHOW_CLOUD_PAUSED = True
 SHOW_MIC_OVERFLOW = False
 
 
+def format_row(label, message):
+    width = max(1, shutil.get_terminal_size().columns - 1)
+    message = "".join(char for char in message if char.isprintable())
+    return f"{label:<18} | {message}"[:width]
+
+
 def draw_table(rows):
     width = max(1, shutil.get_terminal_size().columns - 1)
     lines = ["VOICE MONITOR  |  Ctrl+C to stop", "-" * width]
-    for label, message in rows.items():
-        message = "".join(char for char in message if char.isprintable())
-        lines.append(f"{label:<18} | {message}")
-    print("\033[H\033[J" + "\r\n".join(line[:width] for line in lines), end="", flush=True)
+    lines.extend(format_row(label, message) for label, message in rows.items())
+    print("\033[H\033[J" + "\r\n".join(lines), end="", flush=True)
+
+
+def update_row(rows, label, message):
+    if rows.get(label) == message:
+        return
+    rows[label] = message
+    line = list(rows).index(label) + 3
+    print(f"\033[{line};1H\033[2K{format_row(label, message)}", end="", flush=True)
 
 
 def main():
@@ -52,7 +65,9 @@ def main():
                               text=True, errors="replace", env=env) as process:
             try:
                 for line in process.stdout:
-                    message = line.rstrip("\r\n")
+                    message = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", line.rstrip("\r\n"))
+                    if compact and "MoonshineStreamingModel" in message and "GPU device discovery failed" in message:
+                        continue
                     if not message or (not SHOW_MIC_OVERFLOW and message == "MicTranscriber: input overflow"):
                         continue
                     if compact:
@@ -61,8 +76,8 @@ def main():
                             continue
                         if label == "Redis" and value == "Cloud telemetry is off." and not SHOW_CLOUD_PAUSED:
                             continue
-                        rows[label if separator else "Diagnostics"] = value if separator else message
-                        draw_table(rows)
+                        update_row(rows, label if separator else "Diagnostics",
+                                   value if separator else message)
                     else:
                         print(message, flush=True)
             except KeyboardInterrupt:
