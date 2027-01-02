@@ -71,7 +71,7 @@ def main() -> None:
         parser.error("--repeat must be at least 1")
 
     tokenizer_path = args.model_dir / "tokenizer.json"
-    if args.onnx_path.parent.name.lower() == "gatekeeper":
+    if args.onnx_path.parent.name.lower() == "gatekeeper" or args.onnx_path.name.startswith("gatekeeper_"):
         labels_path = args.onnx_path.parent / "gatekeeper_labels.json"
     else:
         labels_path = args.model_dir / "labels.json"

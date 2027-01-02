@@ -1,4 +1,4 @@
-"""Benchmark one intent grid run on Raspberry Pi 4 using the HW2 profiler."""
+"""Benchmark a gatekeeper or intent grid run on Raspberry Pi 4 using the HW2 profiler."""
 
 import argparse
 import csv
@@ -19,6 +19,7 @@ def write_rows(path, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
+    parser.add_argument("--gatekeeper", action="store_true", help="Benchmark the gatekeeper candidates")
     parser.add_argument("--model-dir", type=Path, default=Path("models"))
     parser.add_argument(
         "--text", default="Let's disconnect the humidity sensor from the cloud."
@@ -29,10 +30,11 @@ def main():
     logs.mkdir(exist_ok=True)
     profiler = Path(__file__).resolve().with_name("profile_onnx_runtime.py")
     failures = 0
-    for source, output in [
+    manifests = [("gatekeeper_candidates.csv", "gatekeeper_rpi.csv")] if args.gatekeeper else [
         ("baselines.csv", "baselines_rpi.csv"),
         ("grid.csv", "ranking.csv"),
-    ]:
+    ]
+    for source, output in manifests:
         with (run / source).open(encoding="utf-8") as stream:
             rows = [
                 r
